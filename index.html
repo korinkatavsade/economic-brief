@@ -41,6 +41,8 @@ main{padding:8px 0 70px}
 @media(max-width:520px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .chip{min-height:40px;padding:0 4px;border-radius:20px;border:1px solid transparent;color:var(--ink);font:500 15px Heebo,sans-serif;cursor:pointer;background:var(--card)}
 .chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
+.chip.yr{background:var(--card);border:1px solid var(--line);font-weight:600}
+.chip[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
 .chip.ghost{background:var(--bg);border:1px dashed var(--line);color:var(--mut)}
 .row2{grid-column:1/-1;display:flex;gap:8px}
 .q1{background:light-dark(#ece8fb,#2f2b4f)}.q2{background:light-dark(#dff3ea,#1f3a32)}.q3{background:light-dark(#fdeadd,#44302a)}.q4{background:light-dark(#fbe6ee,#44283a)}
@@ -196,7 +198,7 @@ function dayView(date){
 
 var scope="all";
 function inAny(d,rs){return rs.some(function(r){return d>=r[0]&&d<=r[1]})}
-function availM(y){var cy=+TODAY.slice(0,4),cm=+TODAY.split("-")[1]-1;return +y<cy?12:(+y===cy?cm:0)}
+function availM(y){var cy=+TODAY.slice(0,4),cm=+TODAY.split("-")[1]-1;return +y<cy?12:(+y===cy?cm+1:0)}
 function periodRanges(){
   var dow=NOW.getDay(),curM=+TODAY.split("-")[1]-1;
   if(cur==="today")return [[TODAY,TODAY,"שינוי ביום "+fmtDay(TODAY)]];
@@ -207,7 +209,7 @@ function periodRanges(){
   curM=availM(selYear);var sel=[];for(var i=0;i<curM;i++)if(selMonths[i])sel.push(i);
   var groups=[],g=null;sel.forEach(function(i){if(g&&i===g[g.length-1]+1)g.push(i);else{g=[i];groups.push(g)}});
   var y=selYear;
-  return groups.map(function(g){var a=g[0],z=g[g.length-1];return [y+"-"+(a<9?"0":"")+(a+1)+"-01",addDays(y+"-"+(z<8?"0":"")+(z+2)+"-01",-1),a===z?MON[a]:MON[a]+" עד "+MON[z]]})}
+  return groups.map(function(g){var a=g[0],z=g[g.length-1];var en=z>10?y+"-12-31":addDays(y+"-"+(z<8?"0":"")+(z+2)+"-01",-1);if(en>TODAY)en=TODAY;return [y+"-"+(a<9?"0":"")+(a+1)+"-01",en,a===z?MON[a]:MON[a]+" עד "+MON[z]]})}
 function keyBox(t){
   var k=DATA.meta&&DATA.meta.data&&DATA.meta.data[t];
   if(!k||!k.length){if(t==="דוחות")return el("p","empty","אין עדיין דוחות כספיים באפליקציה. הם ייאספו בהמשך.");return null}
@@ -239,12 +241,12 @@ function periodView(){
   if(cur==="year"){
     main.appendChild(el("p","sub","בחרי חודש אחד או כמה חודשים יחד. הנתונים והכתבות מתעדכנים לפי הבחירה."));
     var ys=el("div","chips");ys.setAttribute("role","group");
-    YEARS.forEach(function(y){var c=el("button","chip ghost","שנת "+y);c.type="button";c.setAttribute("aria-pressed",y===selYear?"true":"false");c.onclick=function(){selYear=y;selMonths={};render()};ys.appendChild(c)});
+    YEARS.forEach(function(y){var c=el("button","chip yr","שנת "+y);c.type="button";c.setAttribute("aria-pressed",y===selYear?"true":"false");c.onclick=function(){selYear=y;selMonths={};render()};ys.appendChild(c)});
     main.appendChild(ys);
-    if(!curM){main.appendChild(el("p","empty","שנת "+selYear+" עדיין לא התחילה. החודשים יתווספו כאן אוטומטית כשיסתיימו."))}
+    if(!curM){main.appendChild(el("p","empty","שנת "+selYear+" עדיין לא התחילה. החודשים יתווספו כאן אוטומטית."))}
     else{
     var cs=el("div","chips");cs.setAttribute("role","group");
-    MON.forEach(function(m,i){if(i>=curM)return;var c=el("button","chip q"+(Math.floor(i/3)+1),m);c.type="button";c.setAttribute("aria-pressed",selMonths[i]?"true":"false");c.onclick=function(){selMonths[i]=!selMonths[i];render()};cs.appendChild(c)});
+    MON.forEach(function(m,i){if(i>=curM)return;var c=el("button","chip q"+(Math.floor(i/3)+1),(+selYear===+TODAY.slice(0,4)&&i===+TODAY.split("-")[1]-1)?m+" (עד היום)":m);c.type="button";c.setAttribute("aria-pressed",selMonths[i]?"true":"false");c.onclick=function(){selMonths[i]=!selMonths[i];render()};cs.appendChild(c)});
     var allM=true;for(var j=0;j<curM;j++)if(!selMonths[j])allM=false;
     var r2=el("div","row2"),tg=el("button","chip ghost",allM?"נקה חודשים":"בחר את כל החודשים");tg.type="button";
     tg.onclick=function(){if(allM)selMonths={};else for(var i=0;i<curM;i++)selMonths[i]=true;render()};
