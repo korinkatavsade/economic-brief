@@ -236,7 +236,7 @@ function briefBlock(date){
 var TITLES={year:"סיכום לפי שנים וחודשים",today:"היום",week:"השבוע שעבר",thisweek:"מתחילת השבוע",mtd:"מתחילת החודש",ahead:"מה צפוי קדימה"};
 function periodView(){
   var rs=periodRanges(),curM=availM(selYear);
-  main.appendChild(el("h2",null,cur==="today"?fmtLong(TODAY):TITLES[cur]));
+  main.appendChild(el("h2",null,cur==="today"?fmtLong(TODAY):TITLES[cur]+((cur==="week"||cur==="thisweek")&&rs.length?" ("+fmtDay(rs[0][0])+" עד "+fmtDay(rs[0][1])+")":"")));
   if(cur==="ahead")main.appendChild(el("p","sub","הכול כאן תחזית או ציפייה, ולא עובדה."));
   if(cur==="year"){
     main.appendChild(el("p","sub","בחרי חודש אחד או כמה חודשים יחד. הנתונים והכתבות מתעדכנים לפי הבחירה."));
